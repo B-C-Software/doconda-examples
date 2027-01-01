@@ -60,4 +60,4 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes prettier@3.9.10 --check "typescript/**/*.{ts,tsx,css,json}" "mcp/*.json"
+      - run: npx --yes prettier@3.9.10 --check "typescript/**/*.{ts,tsx,css,json}" "mcp/*.json" "n8n/*.json"
