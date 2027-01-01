@@ -1,0 +1,396 @@
+{
+  "name": "Turn rough notes into an editable Word report with AI and Doconda",
+  "nodes": [
+    {
+      "id": "overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-620, -240],
+      "parameters": {
+        "content": "### How it works\nFor teams that turn meeting notes or figures into a report someone else will read and edit. A person fills in a form with a title and rough notes. An AI model writes the report in Markdown using only what the notes say, and marks anything missing in [brackets]. Doconda then lays it out as a Word file with real heading styles and tables, and the form gives it back as a download.\n\nIf the notes are too short, the form asks for more before spending anything. If the AI model or Doconda fails, the person sees the reason instead of a blank page.\n\n### Setup\n1. **OpenAI model**: choose your OpenAI credential, or replace the node with another chat model.\n2. **Make the file**: create a *Bearer Auth* credential with an API key from [doconda.com/app](https://doconda.com/app). Doconda is a paid API: this step costs €0.05 per report, and new accounts get €5 of credit.\n3. **Report settings**: set the audience, the sections and the file format.\n4. Execute the workflow, open the form and send some notes. Check the file before you publish the workflow, and turn on authentication in the form if it will be public.\n\n### Customization\nSet `format` to `pdf` for a PDF. To deliver the file elsewhere, replace **Give the file** with Gmail, Slack or Google Drive: the file is in the `data` field.",
+        "width": 520,
+        "height": 760,
+        "color": 1
+      }
+    },
+    {
+      "id": "collect",
+      "name": "Collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -160],
+      "parameters": {
+        "content": "## Collect the notes\nThe settings are in one place. Notes under 40 characters go back to the person.",
+        "width": 680,
+        "height": 460,
+        "color": 7
+      }
+    },
+    {
+      "id": "write",
+      "name": "Write",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [680, -160],
+      "parameters": {
+        "content": "## Write the report\nOnly facts from the notes. Missing data stays in [brackets].",
+        "width": 340,
+        "height": 660,
+        "color": 7
+      }
+    },
+    {
+      "id": "file",
+      "name": "File",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1060, -160],
+      "parameters": {
+        "content": "## Make the Word file\nMarkdown becomes an editable file with real styles, with no AI in this step.",
+        "width": 760,
+        "height": 300,
+        "color": 7
+      }
+    },
+    {
+      "id": "failure",
+      "name": "Failure",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1060, 180],
+      "parameters": {
+        "content": "## Explain what failed\nAn error in the AI model or in Doconda ends here, with its message.",
+        "width": 760,
+        "height": 320,
+        "color": 7
+      }
+    },
+    {
+      "id": "report-form",
+      "name": "Report form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [0, 0],
+      "parameters": {
+        "formTitle": "New report",
+        "formDescription": "Paste your notes and get the report as a file you can edit.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Title",
+              "fieldName": "title",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Q4 sales review"
+            },
+            {
+              "fieldLabel": "Notes",
+              "fieldName": "notes",
+              "fieldType": "textarea",
+              "requiredField": true,
+              "placeholder": "Figures, decisions, next steps…"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Create report"
+        }
+      },
+      "webhookId": "notes-to-word-report"
+    },
+    {
+      "id": "report-settings",
+      "name": "Report settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "audience",
+              "type": "string",
+              "value": "the management team"
+            },
+            {
+              "id": "a2",
+              "name": "sections",
+              "type": "string",
+              "value": "Executive summary, Key figures, Decisions, Next steps"
+            },
+            {
+              "id": "a3",
+              "name": "format",
+              "type": "string",
+              "value": "docx"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "enough-notes",
+      "name": "Enough notes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [440, 0],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ($json.notes ?? '').trim().length }}",
+              "rightValue": 40,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ask-for-more-notes",
+      "name": "Ask for more notes",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [440, 160],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Your notes are very short",
+        "completionMessage": "Go back and add the figures, decisions or next steps the report should include.",
+        "options": {}
+      },
+      "webhookId": "notes-to-word-short"
+    },
+    {
+      "id": "write-the-report",
+      "name": "Write the report",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [720, 0],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Title: {{ $json.title }}\n\nNotes:\n{{ $json.notes }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You write business reports in Markdown for {{ $json.audience }}, in the language of the notes.\n- Start with the title as a level 1 heading.\n- Use these sections as level 2 headings, translated to the language of the notes: {{ $json.sections }}. Leave out a section if the notes have nothing for it.\n- Put figures in Markdown tables.\n- Use only facts from the notes. If something important is missing, write it in [brackets].\n- Answer with the report only: no comments and no code fences."
+            }
+          ]
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "openai-model",
+      "name": "OpenAI model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [720, 280],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "make-the-file",
+      "name": "Make the file",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.eu.doconda.com/v1/documents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  name: $('Report settings').item.json.title.slice(0, 200),\n  format: $('Report settings').item.json.format,\n  quality: 'instant',\n  content: { markdown: $json.text }\n}) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "download-the-file",
+      "name": "Download the file",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1360, 0],
+      "parameters": {
+        "url": "={{ $json.outputs.find(o => o.kind === $('Report settings').item.json.format).url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "give-the-file",
+      "name": "Give the file",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [1600, 0],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "Your report is ready",
+        "completionMessage": "The download starts by itself. Check the text in [brackets] before you share it.",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "webhookId": "notes-to-word-ready"
+    },
+    {
+      "id": "say-what-failed",
+      "name": "Say what failed",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [1360, 320],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "The report could not be made",
+        "completionMessage": "={{ (message => message.match(/title\\W+(.+?)\\W*,\\W*status/)?.[1] ?? message)(String($json.error?.message ?? $json.error ?? 'Unknown error')) }}",
+        "options": {}
+      },
+      "webhookId": "notes-to-word-failed"
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Report form": {
+      "main": [
+        [
+          {
+            "node": "Report settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report settings": {
+      "main": [
+        [
+          {
+            "node": "Enough notes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enough notes?": {
+      "main": [
+        [
+          {
+            "node": "Write the report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for more notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the report",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the report": {
+      "main": [
+        [
+          {
+            "node": "Make the file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make the file": {
+      "main": [
+        [
+          {
+            "node": "Download the file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download the file": {
+      "main": [
+        [
+          {
+            "node": "Give the file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
