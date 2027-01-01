@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["doconda>=0.2", "openai>=3.28"]
+# dependencies = ["doconda>=0.11", "openai>=3.28"]
 # ///
 """Azure OpenAI agent that delivers a Word report.
 

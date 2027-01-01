@@ -3,24 +3,12 @@
 // Needs DOCONDA_API_KEY (https://doconda.com) and ANTHROPIC_API_KEY, or another provider's model and key
 
 import { anthropic } from "@ai-sdk/anthropic"
-import { generateText, isStepCount, jsonSchema, tool } from "ai"
-import { Doconda } from "@doconda/sdk"
-
-const doconda = new Doconda()
-const tools = Object.fromEntries(
-  doconda.tools().map((t) => [
-    t.name,
-    tool({
-      description: t.description,
-      inputSchema: jsonSchema(t.inputSchema),
-      execute: (input) => t.run(input as Record<string, unknown>),
-    }),
-  ]),
-)
+import { docondaTools } from "@doconda/ai-sdk"
+import { generateText, isStepCount } from "ai"
 
 const { text } = await generateText({
   model: anthropic("claude-sonnet-5-5"), // or any other provider
-  tools,
+  tools: docondaTools(),
   stopWhen: isStepCount(5),
   prompt: "Create a 5-slide presentation on our quarterly results",
 })

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["anthropic>=1.13", "doconda>=0.2"]
+# dependencies = ["anthropic>=1.13", "doconda>=0.11"]
 # ///
 """Claude (Anthropic API) agent that delivers a Word memo.
 

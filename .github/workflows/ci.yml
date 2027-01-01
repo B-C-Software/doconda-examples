@@ -26,6 +26,7 @@ jobs:
           - { project: typescript/report-from-json, node: 20 }
           - { project: typescript/report-from-json, node: 22 }
           - { project: typescript/report-from-json, node: 24 }
+          - { project: typescript/nextjs-chatbot, node: 24 }
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -59,4 +60,4 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes prettier@3.9.10 --check "typescript/**/*.{ts,json}" "mcp/*.json"
+      - run: npx --yes prettier@3.9.10 --check "typescript/**/*.{ts,tsx,css,json}" "mcp/*.json"

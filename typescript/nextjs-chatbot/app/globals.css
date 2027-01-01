@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 720px;
+  padding: 24px 16px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100svh - 48px);
+}
+
+article {
+  line-height: 1.5;
+}
+
+article[data-role="user"] {
+  align-self: flex-end;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: 16px;
+  padding: 0 16px;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.files a,
+form button {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 8px;
+  color: inherit;
+  padding: 8px 12px;
+  text-decoration: none;
+}
+
+form {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr auto;
+  margin-top: auto;
+}
+
+form textarea {
+  border-radius: 8px;
+  font: inherit;
+  grid-column: 1 / -1;
+  padding: 12px;
+}
+
+.status {
+  opacity: 0.6;
+}
