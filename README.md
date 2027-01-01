@@ -3,9 +3,16 @@
 [![CI](https://github.com/B-C-Software/doconda-examples/actions/workflows/ci.yml/badge.svg)](https://github.com/B-C-Software/doconda-examples/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Make your AI agent or chatbot **deliver Word (DOCX), PowerPoint (PPTX), Excel (XLSX) and PDF files**: editable, with real styles. No python-docx, python-pptx, openpyxl or templates to maintain.
+Let your AI agent or chatbot **read any file your users upload**, and **deliver Word (DOCX), PowerPoint (PPTX), Excel (XLSX) and PDF files**: editable, with real styles. No python-docx, python-pptx, openpyxl or templates to maintain.
 
-[Doconda](https://doconda.com) is a document API for AI agents. These examples show it on the most common stacks.
+[Doconda](https://doconda.com) is the document API and editor for AI apps: it lets any model read the files users upload, creates and edits Word, Excel, PowerPoint and PDF, converts between formats, and gives users an Office editor in the browser. These examples show it on the most common stacks.
+
+| You want to | Start here |
+| - | - |
+| Let your model read any file: Office, scans, audio, video | [`ai-sdk-any-file`](https://github.com/B-C-Software/ai-sdk-any-file), or the [adapter for your framework](https://docs.doconda.com/guides/adapter) |
+| Have your agent deliver a file | [The examples below](#examples) |
+| Convert a file, or turn audio into text | The [conversion guide](https://docs.doconda.com/guides/convert) |
+| Let users edit Office files in your app | The [editor plugin](https://docs.doconda.com/editor/introduction), included in the Pro plan, with a [live demo](https://doconda.com/editor-plugin) |
 
 ## Get started
 

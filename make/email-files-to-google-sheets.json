@@ -173,14 +173,7 @@
             "label": "Authentication type",
             "required": true,
             "validate": {
-              "enum": [
-                "noAuth",
-                "apiKeyConnection",
-                "basicAuthConnection",
-                "oAuth",
-                "apiKey",
-                "basicAuth"
-              ]
+              "enum": ["noAuth", "apiKeyConnection", "basicAuthConnection", "oAuth", "apiKey", "basicAuth"]
             }
           },
           {
@@ -188,10 +181,7 @@
             "type": "select",
             "label": "Transport layer security (TLS)",
             "validate": {
-              "enum": [
-                "mTls",
-                "tls"
-              ]
+              "enum": ["mTls", "tls"]
             }
           },
           {
@@ -219,15 +209,7 @@
             "label": "Method",
             "required": true,
             "validate": {
-              "enum": [
-                "get",
-                "head",
-                "post",
-                "put",
-                "patch",
-                "delete",
-                "options"
-              ]
+              "enum": ["get", "head", "post", "put", "patch", "delete", "options"]
             }
           },
           {
@@ -284,12 +266,7 @@
             "type": "select",
             "label": "Body content type",
             "validate": {
-              "enum": [
-                "json",
-                "multipart",
-                "urlEncoded",
-                "custom"
-              ]
+              "enum": ["json", "multipart", "urlEncoded", "custom"]
             }
           },
           {
@@ -392,12 +369,7 @@
             "type": "select",
             "label": "Pagination type",
             "validate": {
-              "enum": [
-                "offsetBased",
-                "pageBased",
-                "urlBased",
-                "tokenBased"
-              ]
+              "enum": ["offsetBased", "pageBased", "urlBased", "tokenBased"]
             }
           }
         ],
@@ -904,11 +876,7 @@
                     "label": "Search Method",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "select",
-                        "fromAll",
-                        "map"
-                      ]
+                      "enum": ["select", "fromAll", "map"]
                     }
                   },
                   {
@@ -923,10 +891,7 @@
                     "label": "Value input option",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "USER_ENTERED",
-                        "RAW"
-                      ]
+                      "enum": ["USER_ENTERED", "RAW"]
                     }
                   },
                   {
@@ -934,10 +899,7 @@
                     "type": "select",
                     "label": "Insert data option",
                     "validate": {
-                      "enum": [
-                        "INSERT_ROWS",
-                        "OVERWRITE"
-                      ]
+                      "enum": ["INSERT_ROWS", "OVERWRITE"]
                     }
                   },
                   {
@@ -958,14 +920,7 @@
                     "label": "Column range",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "A1:Z1",
-                        "A1:BZ1",
-                        "A1:CZ1",
-                        "A1:DZ1",
-                        "A1:MZ1",
-                        "A1:ZZ1"
-                      ]
+                      "enum": ["A1:Z1", "A1:BZ1", "A1:CZ1", "A1:DZ1", "A1:MZ1", "A1:ZZ1"]
                     }
                   },
                   {
@@ -1325,11 +1280,7 @@
                     "label": "Search Method",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "select",
-                        "fromAll",
-                        "map"
-                      ]
+                      "enum": ["select", "fromAll", "map"]
                     }
                   },
                   {
@@ -1344,10 +1295,7 @@
                     "label": "Value input option",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "USER_ENTERED",
-                        "RAW"
-                      ]
+                      "enum": ["USER_ENTERED", "RAW"]
                     }
                   },
                   {
@@ -1355,10 +1303,7 @@
                     "type": "select",
                     "label": "Insert data option",
                     "validate": {
-                      "enum": [
-                        "INSERT_ROWS",
-                        "OVERWRITE"
-                      ]
+                      "enum": ["INSERT_ROWS", "OVERWRITE"]
                     }
                   },
                   {
@@ -1379,14 +1324,7 @@
                     "label": "Column range",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "A1:Z1",
-                        "A1:BZ1",
-                        "A1:CZ1",
-                        "A1:DZ1",
-                        "A1:MZ1",
-                        "A1:ZZ1"
-                      ]
+                      "enum": ["A1:Z1", "A1:BZ1", "A1:CZ1", "A1:DZ1", "A1:MZ1", "A1:ZZ1"]
                     }
                   },
                   {

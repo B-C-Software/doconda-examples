@@ -44,10 +44,7 @@
             "label": "Watch Files",
             "required": true,
             "validate": {
-              "enum": [
-                "create",
-                "modify"
-              ]
+              "enum": ["create", "modify"]
             }
           },
           {
@@ -56,11 +53,7 @@
             "label": "Choose a Drive",
             "required": true,
             "validate": {
-              "enum": [
-                "drive",
-                "share",
-                "team"
-              ]
+              "enum": ["drive", "share", "team"]
             }
           },
           {
@@ -69,13 +62,7 @@
             "label": "File Types to Watch",
             "required": true,
             "validate": {
-              "enum": [
-                "all",
-                "document",
-                "spreadsheet",
-                "slide",
-                "drawing"
-              ]
+              "enum": ["all", "document", "spreadsheet", "slide", "drawing"]
             }
           },
           {
@@ -159,10 +146,7 @@
             "label": "Enter a File ID",
             "required": true,
             "validate": {
-              "enum": [
-                "map",
-                "value"
-              ]
+              "enum": ["map", "value"]
             }
           },
           {
@@ -202,10 +186,7 @@
             "label": "Convert Google Slides Files to Format",
             "required": true,
             "validate": {
-              "enum": [
-                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                "application/pdf"
-              ]
+              "enum": ["application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/pdf"]
             }
           },
           {
@@ -214,12 +195,7 @@
             "label": "Convert Google Drawings Files to Format",
             "required": true,
             "validate": {
-              "enum": [
-                "image/jpeg",
-                "image/png",
-                "image/svg+xml",
-                "application/pdf"
-              ]
+              "enum": ["image/jpeg", "image/png", "image/svg+xml", "application/pdf"]
             }
           },
           {
@@ -358,14 +334,7 @@
             "label": "Authentication type",
             "required": true,
             "validate": {
-              "enum": [
-                "noAuth",
-                "apiKeyConnection",
-                "basicAuthConnection",
-                "oAuth",
-                "apiKey",
-                "basicAuth"
-              ]
+              "enum": ["noAuth", "apiKeyConnection", "basicAuthConnection", "oAuth", "apiKey", "basicAuth"]
             }
           },
           {
@@ -373,10 +342,7 @@
             "type": "select",
             "label": "Transport layer security (TLS)",
             "validate": {
-              "enum": [
-                "mTls",
-                "tls"
-              ]
+              "enum": ["mTls", "tls"]
             }
           },
           {
@@ -404,15 +370,7 @@
             "label": "Method",
             "required": true,
             "validate": {
-              "enum": [
-                "get",
-                "head",
-                "post",
-                "put",
-                "patch",
-                "delete",
-                "options"
-              ]
+              "enum": ["get", "head", "post", "put", "patch", "delete", "options"]
             }
           },
           {
@@ -469,12 +427,7 @@
             "type": "select",
             "label": "Body content type",
             "validate": {
-              "enum": [
-                "json",
-                "multipart",
-                "urlEncoded",
-                "custom"
-              ]
+              "enum": ["json", "multipart", "urlEncoded", "custom"]
             }
           },
           {
@@ -577,12 +530,7 @@
             "type": "select",
             "label": "Pagination type",
             "validate": {
-              "enum": [
-                "offsetBased",
-                "pageBased",
-                "urlBased",
-                "tokenBased"
-              ]
+              "enum": ["offsetBased", "pageBased", "urlBased", "tokenBased"]
             }
           }
         ],
@@ -779,14 +727,7 @@
             "label": "Authentication type",
             "required": true,
             "validate": {
-              "enum": [
-                "noAuth",
-                "apiKeyConnection",
-                "basicAuthConnection",
-                "oAuth",
-                "apiKey",
-                "basicAuth"
-              ]
+              "enum": ["noAuth", "apiKeyConnection", "basicAuthConnection", "oAuth", "apiKey", "basicAuth"]
             }
           },
           {
@@ -794,10 +735,7 @@
             "type": "select",
             "label": "Transport layer security (TLS)",
             "validate": {
-              "enum": [
-                "mTls",
-                "tls"
-              ]
+              "enum": ["mTls", "tls"]
             }
           },
           {
@@ -825,15 +763,7 @@
             "label": "Method",
             "required": true,
             "validate": {
-              "enum": [
-                "get",
-                "head",
-                "post",
-                "put",
-                "patch",
-                "delete",
-                "options"
-              ]
+              "enum": ["get", "head", "post", "put", "patch", "delete", "options"]
             }
           },
           {
@@ -890,12 +820,7 @@
             "type": "select",
             "label": "Body content type",
             "validate": {
-              "enum": [
-                "json",
-                "multipart",
-                "urlEncoded",
-                "custom"
-              ]
+              "enum": ["json", "multipart", "urlEncoded", "custom"]
             }
           },
           {
@@ -942,12 +867,7 @@
             "type": "select",
             "label": "Pagination type",
             "validate": {
-              "enum": [
-                "offsetBased",
-                "pageBased",
-                "urlBased",
-                "tokenBased"
-              ]
+              "enum": ["offsetBased", "pageBased", "urlBased", "tokenBased"]
             }
           }
         ],
@@ -1156,11 +1076,7 @@
                     "type": "select",
                     "label": "Indentation",
                     "validate": {
-                      "enum": [
-                        "tab",
-                        "2",
-                        "4"
-                      ]
+                      "enum": ["tab", "2", "4"]
                     }
                   }
                 ],
@@ -1202,11 +1118,7 @@
                     "type": "select",
                     "label": "Indentation",
                     "validate": {
-                      "enum": [
-                        "tab",
-                        "2",
-                        "4"
-                      ]
+                      "enum": ["tab", "2", "4"]
                     }
                   }
                 ],
@@ -1299,14 +1211,7 @@
                     "label": "Authentication type",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "noAuth",
-                        "apiKeyConnection",
-                        "basicAuthConnection",
-                        "oAuth",
-                        "apiKey",
-                        "basicAuth"
-                      ]
+                      "enum": ["noAuth", "apiKeyConnection", "basicAuthConnection", "oAuth", "apiKey", "basicAuth"]
                     }
                   },
                   {
@@ -1314,10 +1219,7 @@
                     "type": "select",
                     "label": "Transport layer security (TLS)",
                     "validate": {
-                      "enum": [
-                        "mTls",
-                        "tls"
-                      ]
+                      "enum": ["mTls", "tls"]
                     }
                   },
                   {
@@ -1345,15 +1247,7 @@
                     "label": "Method",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "get",
-                        "head",
-                        "post",
-                        "put",
-                        "patch",
-                        "delete",
-                        "options"
-                      ]
+                      "enum": ["get", "head", "post", "put", "patch", "delete", "options"]
                     }
                   },
                   {
@@ -1410,12 +1304,7 @@
                     "type": "select",
                     "label": "Body content type",
                     "validate": {
-                      "enum": [
-                        "json",
-                        "multipart",
-                        "urlEncoded",
-                        "custom"
-                      ]
+                      "enum": ["json", "multipart", "urlEncoded", "custom"]
                     }
                   },
                   {
@@ -1463,10 +1352,7 @@
                     "label": "Body input method",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "dataStructure",
-                        "jsonString"
-                      ]
+                      "enum": ["dataStructure", "jsonString"]
                     }
                   },
                   {
@@ -1480,12 +1366,7 @@
                     "type": "select",
                     "label": "Pagination type",
                     "validate": {
-                      "enum": [
-                        "offsetBased",
-                        "pageBased",
-                        "urlBased",
-                        "tokenBased"
-                      ]
+                      "enum": ["offsetBased", "pageBased", "urlBased", "tokenBased"]
                     }
                   }
                 ],
@@ -1589,14 +1470,7 @@
                     "label": "Authentication type",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "noAuth",
-                        "apiKeyConnection",
-                        "basicAuthConnection",
-                        "oAuth",
-                        "apiKey",
-                        "basicAuth"
-                      ]
+                      "enum": ["noAuth", "apiKeyConnection", "basicAuthConnection", "oAuth", "apiKey", "basicAuth"]
                     }
                   }
                 ],
@@ -1715,10 +1589,7 @@
                     "label": "Enter a Folder ID",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "map",
-                        "value"
-                      ]
+                      "enum": ["map", "value"]
                     }
                   },
                   {
@@ -1750,11 +1621,7 @@
                     "label": "New Drive Location",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "drive",
-                        "share",
-                        "team"
-                      ]
+                      "enum": ["drive", "share", "team"]
                     }
                   },
                   {
@@ -1832,10 +1699,7 @@
                     "label": "Enter a Folder ID",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "map",
-                        "value"
-                      ]
+                      "enum": ["map", "value"]
                     }
                   },
                   {
@@ -1867,11 +1731,7 @@
                     "label": "New Drive Location",
                     "required": true,
                     "validate": {
-                      "enum": [
-                        "drive",
-                        "share",
-                        "team"
-                      ]
+                      "enum": ["drive", "share", "team"]
                     }
                   },
                   {

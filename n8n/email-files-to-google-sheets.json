@@ -6,10 +6,7 @@
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        -620,
-        -240
-      ],
+      "position": [-620, -240],
       "parameters": {
         "content": "### How it works\nFor teams that receive invoices, delivery notes or statements by email and type them into a spreadsheet. Each new email with attachments is split into its files. Doconda reads each one, whether it is a PDF, a scan, a photo, Word or Excel, and keeps its tables. An AI model takes out the same fields every time, and each file becomes a row in Google Sheets.\n\nThe workflow checks that net plus tax gives the total. If the sums don't match, or a file can't be read, the row says *Check by hand* and why, so nothing is lost in silence.\n\n### Setup\n1. **New email with files**: choose your Gmail credential and, if you want, a label or a sender.\n2. **Read the file** and **Check again**: create one *Bearer Auth* credential with an API key from [doconda.com/app](https://doconda.com/app) and choose it in both. Doconda is a paid API: €0.01 for every 25 pages. New accounts get €5 of credit.\n3. **OpenAI model**: choose your OpenAI credential, or replace the node with another chat model.\n4. **Add the row**: choose your Google Sheets credential and an empty sheet. The column names are added with the first row.\n5. Send yourself an email with an invoice, execute the workflow and compare the row with the file.\n\n### Customization\nChange the fields in **Take out the data** and in **Build the row**. For Outlook, replace the trigger: the files must arrive as binary data.",
         "width": 520,
@@ -22,10 +19,7 @@
       "name": "Collect",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        -40,
-        -160
-      ],
+      "position": [-40, -160],
       "parameters": {
         "content": "## Collect the files\nOne item per attachment. Logos and signatures are left out.",
         "width": 440,
@@ -38,10 +32,7 @@
       "name": "Read",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        420,
-        -160
-      ],
+      "position": [420, -160],
       "parameters": {
         "content": "## Read any file\nPDF, scan, photo, Word or Excel to Markdown, with its tables.",
         "width": 680,
@@ -54,10 +45,7 @@
       "name": "Extract",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        1120,
-        -160
-      ],
+      "position": [1120, -160],
       "parameters": {
         "content": "## Take out the data\nThe same fields for every file. What is not there stays empty.",
         "width": 340,
@@ -70,10 +58,7 @@
       "name": "Save",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        1480,
-        -160
-      ],
+      "position": [1480, -160],
       "parameters": {
         "content": "## Save a row per file\nA sum that doesn't match is marked to check by hand.",
         "width": 500,
@@ -86,10 +71,7 @@
       "name": "Failure",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        1480,
-        200
-      ],
+      "position": [1480, 200],
       "parameters": {
         "content": "## Leave nothing out\nA file that fails is also a row, with the reason.",
         "width": 500,
@@ -102,10 +84,7 @@
       "name": "New email with files",
       "type": "n8n-nodes-base.gmailTrigger",
       "typeVersion": 1.3,
-      "position": [
-        0,
-        0
-      ],
+      "position": [0, 0],
       "parameters": {
         "pollTimes": {
           "item": [
@@ -128,10 +107,7 @@
       "name": "One item per file",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        220,
-        0
-      ],
+      "position": [220, 0],
       "parameters": {
         "jsCode": "const readable = /\\.(pdf|docx?|xlsx?|pptx?|odt|ods|rtf|csv|png|jpe?g|webp|heic|tiff?)$/i\nconst picture = /\\.(png|jpe?g|webp|heic|tiff?)$/i\nconst SMALLEST_PICTURE = 30000 // bytes: smaller ones are logos and signatures\n\nreturn (await Promise.all($input.all().map(async (email, i) => {\n  const files = []\n  for (const [key, file] of Object.entries(email.binary ?? {})) {\n    const name = file.fileName ?? key\n    if (!readable.test(name)) continue\n    if (picture.test(name) && (await this.helpers.getBinaryDataBuffer(i, key)).length < SMALLEST_PICTURE) continue\n    files.push({\n      json: { from: email.json.from?.text ?? '', subject: email.json.subject ?? '', received: email.json.date ?? '', file: name },\n      binary: { data: file },\n      pairedItem: i,\n    })\n  }\n  return files\n}))).flat()"
       }
@@ -141,10 +117,7 @@
       "name": "Read the file",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        460,
-        0
-      ],
+      "position": [460, 0],
       "parameters": {
         "method": "POST",
         "url": "https://api.eu.doconda.com/v1/convert",
@@ -180,10 +153,7 @@
       "name": "Still reading?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        680,
-        0
-      ],
+      "position": [680, 0],
       "parameters": {
         "conditions": {
           "options": {
@@ -214,10 +184,7 @@
       "name": "Wait a little",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [
-        680,
-        240
-      ],
+      "position": [680, 240],
       "parameters": {
         "amount": 20
       },
@@ -228,10 +195,7 @@
       "name": "Check again",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        880,
-        240
-      ],
+      "position": [880, 240],
       "parameters": {
         "url": "=https://api.eu.doconda.com/v1/convert/{{ $json.id }}",
         "authentication": "genericCredentialType",
@@ -250,10 +214,7 @@
       "name": "Any text?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        900,
-        0
-      ],
+      "position": [900, 0],
       "parameters": {
         "conditions": {
           "options": {
@@ -284,10 +245,7 @@
       "name": "Take out the data",
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
-      "position": [
-        1160,
-        0
-      ],
+      "position": [1160, 0],
       "parameters": {
         "text": "={{ $json.text.slice(0, 200000) }}",
         "attributes": {
@@ -355,10 +313,7 @@
       "name": "OpenAI model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
-      "position": [
-        1160,
-        280
-      ],
+      "position": [1160, 280],
       "parameters": {
         "model": {
           "__rl": true,
@@ -374,10 +329,7 @@
       "name": "Build the row",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [
-        1540,
-        0
-      ],
+      "position": [1540, 0],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -478,10 +430,7 @@
       "name": "Row to check by hand",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [
-        1540,
-        320
-      ],
+      "position": [1540, 320],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -580,10 +529,7 @@
       "name": "Add the row",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [
-        1780,
-        0
-      ],
+      "position": [1780, 0],
       "parameters": {
         "operation": "append",
         "documentId": {
