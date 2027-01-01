@@ -44,7 +44,7 @@ Make your AI agent or chatbot **deliver Word (DOCX), PowerPoint (PPTX), Excel (X
 | Mastra | [`typescript/mastra.ts`](typescript/mastra.ts) | Mastra agent with Doconda's tools |
 | Remote MCP | [`python/openai_remote_mcp.py`](python/openai_remote_mcp.py) | OpenAI Responses API with Doconda's remote MCP server, no SDK |
 | Make | [`make/`](make) | A scenario from rough notes to an editable Word report, to import in Make |
-| n8n | [`n8n/`](n8n) | A workflow from rough notes to an editable Word report, to import in n8n |
+| n8n | [`n8n/`](n8n) | Workflows to import in n8n: notes to a Word report, a recording to Word minutes, and email files to Google Sheets |
 | MCP clients | [`mcp/`](mcp) | Add Doconda as an MCP server to Claude Code, Claude Desktop, Cursor and Codex |
 
 Every agent example except the remote MCP one uses Doconda's ready-made tools to convert, create and edit documents: `Doconda().tools()` (name, description, JSON Schema, `run`), or `docondaTools()` in the Vercel AI SDK ones. The model decides when to call them and returns the links to the files. `openai_remote_mcp.py` points the model at Doconda's MCP server instead.
