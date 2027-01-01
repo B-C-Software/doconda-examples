@@ -1,0 +1,1557 @@
+{
+  "name": "Email files to Google Sheets with AI and Doconda",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomMailHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "New email with files"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.attachments}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "One item per file"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "apiKeyConnection",
+        "tlsType": ""
+      },
+      "filter": {
+        "name": "A document, not a logo",
+        "conditions": [
+          [
+            {
+              "a": "{{2.fileName}}",
+              "o": "text:pattern:ci",
+              "b": "\\.(pdf|docx?|xlsx?|pptx?|odt|ods|rtf|csv)$"
+            }
+          ],
+          [
+            {
+              "a": "{{2.fileName}}",
+              "o": "text:pattern:ci",
+              "b": "\\.(png|jpe?g|webp|heic|tiff?)$"
+            },
+            {
+              "a": "{{length(2.data)}}",
+              "o": "number:greater",
+              "b": "30000"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "url": "https://api.eu.doconda.com/v1/convert",
+        "method": "post",
+        "contentType": "multipart",
+        "parseResponse": true,
+        "stopOnHttpError": false,
+        "timeout": "180",
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true,
+        "multipartBodyContent": [
+          {
+            "name": "to",
+            "multipartFieldType": "text",
+            "value": "md"
+          },
+          {
+            "name": "retention",
+            "multipartFieldType": "text",
+            "value": "none"
+          },
+          {
+            "name": "file",
+            "multipartFieldType": "file",
+            "data": "{{2.data}}",
+            "fileName": "{{2.fileName}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Read the file"
+        },
+        "restore": {
+          "parameters": {
+            "authenticationType": {
+              "label": "API keyUse when the service requires an API key in the header or query parameters."
+            },
+            "tlsType": {
+              "label": "Empty"
+            }
+          },
+          "expect": {
+            "method": {
+              "mode": "chose",
+              "label": "POST"
+            },
+            "headers": {
+              "mode": "chose"
+            },
+            "queryParameters": {
+              "mode": "chose"
+            },
+            "contentType": {
+              "label": "multipart/form-data (supports file uploads)Enter files and form data as key-value pairs."
+            },
+            "parseResponse": {
+              "mode": "chose"
+            },
+            "stopOnHttpError": {
+              "mode": "chose"
+            },
+            "allowRedirects": {
+              "mode": "chose"
+            },
+            "shareCookies": {
+              "mode": "chose"
+            },
+            "requestCompressedContent": {
+              "mode": "chose"
+            },
+            "multipartBodyContent": {
+              "mode": "chose",
+              "items": [
+                {
+                  "multipartFieldType": {
+                    "mode": "chose",
+                    "label": "Text"
+                  }
+                },
+                {
+                  "multipartFieldType": {
+                    "mode": "chose",
+                    "label": "Text"
+                  }
+                },
+                {
+                  "multipartFieldType": {
+                    "mode": "chose",
+                    "label": "File"
+                  }
+                }
+              ]
+            },
+            "paginationType": {
+              "label": "Empty"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "authenticationType",
+            "type": "select",
+            "label": "Authentication type",
+            "required": true,
+            "validate": {
+              "enum": [
+                "noAuth",
+                "apiKeyConnection",
+                "basicAuthConnection",
+                "oAuth",
+                "apiKey",
+                "basicAuth"
+              ]
+            }
+          },
+          {
+            "name": "tlsType",
+            "type": "select",
+            "label": "Transport layer security (TLS)",
+            "validate": {
+              "enum": [
+                "mTls",
+                "tls"
+              ]
+            }
+          },
+          {
+            "name": "proxyKeychain",
+            "type": "keychain:proxy",
+            "label": "Proxy"
+          },
+          {
+            "name": "apiKeyAccount",
+            "type": "account:http-v4-apikey",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "url",
+            "type": "url",
+            "label": "URL",
+            "required": true
+          },
+          {
+            "name": "method",
+            "type": "select",
+            "label": "Method",
+            "required": true,
+            "validate": {
+              "enum": [
+                "get",
+                "head",
+                "post",
+                "put",
+                "patch",
+                "delete",
+                "options"
+              ]
+            }
+          },
+          {
+            "name": "headers",
+            "type": "array",
+            "label": "Headers",
+            "spec": {
+              "name": "value",
+              "label": "Header",
+              "type": "collection",
+              "spec": [
+                {
+                  "name": "name",
+                  "label": "Name",
+                  "type": "text",
+                  "required": true,
+                  "validate": {
+                    "pattern": "^[-!#$%&'*+.^_`|~0-9A-Za-z]+$"
+                  }
+                },
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          {
+            "name": "queryParameters",
+            "type": "array",
+            "label": "Query parameters",
+            "spec": {
+              "name": "value",
+              "label": "Parameter",
+              "type": "collection",
+              "spec": [
+                {
+                  "name": "name",
+                  "label": "Name",
+                  "type": "text",
+                  "required": true
+                },
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          {
+            "name": "contentType",
+            "type": "select",
+            "label": "Body content type",
+            "validate": {
+              "enum": [
+                "json",
+                "multipart",
+                "urlEncoded",
+                "custom"
+              ]
+            }
+          },
+          {
+            "name": "parseResponse",
+            "type": "boolean",
+            "label": "Parse response",
+            "required": true
+          },
+          {
+            "name": "stopOnHttpError",
+            "type": "boolean",
+            "label": "Return error if HTTP request fails",
+            "required": true
+          },
+          {
+            "name": "timeout",
+            "type": "uinteger",
+            "label": "Timeout",
+            "validate": {
+              "min": 1,
+              "max": 300
+            }
+          },
+          {
+            "name": "allowRedirects",
+            "type": "boolean",
+            "label": "Allow redirects",
+            "required": true
+          },
+          {
+            "name": "shareCookies",
+            "type": "boolean",
+            "label": "Share cookies with other HTTP modules",
+            "required": true
+          },
+          {
+            "name": "requestCompressedContent",
+            "type": "boolean",
+            "label": "Request compressed content",
+            "required": true
+          },
+          {
+            "name": "multipartBodyContent",
+            "type": "array",
+            "label": "Body content",
+            "required": true,
+            "spec": {
+              "name": "value",
+              "label": "Field",
+              "type": "collection",
+              "spec": [
+                {
+                  "name": "name",
+                  "label": "Name",
+                  "type": "text",
+                  "required": true
+                },
+                {
+                  "name": "multipartFieldType",
+                  "label": "Field type",
+                  "type": "select",
+                  "required": true,
+                  "options": [
+                    {
+                      "value": "text",
+                      "label": "Text",
+                      "nested": [
+                        {
+                          "name": "value",
+                          "label": "Value",
+                          "type": "text"
+                        }
+                      ]
+                    },
+                    {
+                      "value": "file",
+                      "label": "File",
+                      "nested": [
+                        {
+                          "name": "data",
+                          "label": "Data",
+                          "type": "buffer",
+                          "semantic": "file:data"
+                        },
+                        {
+                          "name": "fileName",
+                          "label": "File name",
+                          "type": "filename",
+                          "semantic": "file:name"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "paginationType",
+            "type": "select",
+            "label": "Pagination type",
+            "validate": {
+              "enum": [
+                "offsetBased",
+                "pageBased",
+                "urlBased",
+                "tokenBased"
+              ]
+            }
+          }
+        ],
+        "interface": [
+          {
+            "name": "data",
+            "label": "Data",
+            "type": "any"
+          },
+          {
+            "name": "statusCode",
+            "label": "Status Code",
+            "type": "number"
+          },
+          {
+            "name": "headers",
+            "label": "Headers",
+            "type": "collection",
+            "spec": [
+              {
+                "name": "content-length",
+                "label": "Content-Length",
+                "type": "text"
+              },
+              {
+                "name": "content-encoding",
+                "label": "Content-Encoding",
+                "type": "text"
+              },
+              {
+                "name": "content-type",
+                "label": "Content-Type",
+                "type": "text"
+              },
+              {
+                "name": "server",
+                "label": "Server",
+                "type": "text"
+              },
+              {
+                "name": "cache-control",
+                "label": "Cache-Control",
+                "type": "text"
+              },
+              {
+                "name": "set-cookie",
+                "label": "Set-Cookie",
+                "type": "array",
+                "spec": {
+                  "type": "text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "ai-tools:Extract",
+              "version": 2,
+              "parameters": {
+                "model": "medium"
+              },
+              "filter": {
+                "name": "It has text",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.data.text}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "input": "{{substring(3.data.text; 0; 200000)}}",
+                "fields": [
+                  {
+                    "name": "document_type",
+                    "description": "What the document is, in one or two words: invoice, credit note, delivery note, statement, contract…. Empty if the document does not say it: never work it out or guess it.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "number",
+                    "description": "The number or reference of the document. Empty if the document does not say it: never work it out or guess it.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "issuer",
+                    "description": "The company or person that issues it. Empty if the document does not say it: never work it out or guess it.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "customer",
+                    "description": "The company or person it is for. Empty if the document does not say it: never work it out or guess it.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "date",
+                    "description": "The issue date, as YYYY-MM-DD. Empty if the document does not say it: never work it out or guess it.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "due_date",
+                    "description": "The due date, as YYYY-MM-DD. Empty if the document does not say it: never work it out or guess it.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "currency",
+                    "description": "The currency as a three-letter ISO code: € is EUR, £ is GBP. Empty if the document does not say it: never work it out or guess it.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "net",
+                    "description": "The amount before tax. Empty if the document does not say it: never work it out or guess it. Digits only, with a point for the decimals: 1.250,50 and 1,250.50 are both 1250.50.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "tax",
+                    "description": "All the taxes added, without the net. Negative if they are taken off. Empty if the document does not say it: never work it out or guess it. Digits only, with a point for the decimals: 1.250,50 and 1,250.50 are both 1250.50.",
+                    "type": "string"
+                  },
+                  {
+                    "name": "total",
+                    "description": "The total to pay. Empty if the document does not say it: never work it out or guess it. Digits only, with a point for the decimals: 1.250,50 and 1,250.50 are both 1250.50.",
+                    "type": "string"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150,
+                  "name": "Take out the data"
+                },
+                "restore": {
+                  "parameters": {
+                    "model": {
+                      "mode": "chose",
+                      "nested": [],
+                      "label": "MediumModel: gpt-6-luna. Reasoning: low. A balanced, quick choice for clearly defined tasks needing reliable answers rather than deep analysis"
+                    }
+                  },
+                  "expect": {
+                    "fields": {
+                      "items": [
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        },
+                        {
+                          "type": {
+                            "mode": "chose",
+                            "label": "Text"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "makeConnectionId",
+                    "type": "account:ai-provider,openai-gpt-3,anthropic-claude,gemini-ai-q9zyjp,ai-agent-foundry-openai,ai-agent-foundry-non-openai,mistral-ai,cohere,groq,ai-agent-xai,amazon-bedrock,ai-agent-openai-compatible",
+                    "label": "Connection",
+                    "required": true
+                  },
+                  {
+                    "name": "model",
+                    "type": "select",
+                    "label": "Model",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "input",
+                    "type": "text",
+                    "label": "Text",
+                    "required": true
+                  },
+                  {
+                    "name": "fields",
+                    "type": "array",
+                    "label": "Information",
+                    "required": true,
+                    "spec": {
+                      "type": "collection",
+                      "label": "Information",
+                      "spec": [
+                        {
+                          "name": "name",
+                          "type": "text",
+                          "label": "Name",
+                          "required": true
+                        },
+                        {
+                          "name": "description",
+                          "type": "text",
+                          "label": "Description",
+                          "required": true
+                        },
+                        {
+                          "name": "type",
+                          "type": "select",
+                          "label": "Type",
+                          "required": true,
+                          "options": [
+                            {
+                              "label": "Text",
+                              "value": "string"
+                            },
+                            {
+                              "label": "Number",
+                              "value": "number"
+                            },
+                            {
+                              "label": "Boolean",
+                              "value": "boolean"
+                            }
+                          ]
+                        }
+                      ],
+                      "name": "value"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {},
+              "mapper": {
+                "mode": "map",
+                "insertUnformatted": false,
+                "valueInputOption": "USER_ENTERED",
+                "insertDataOption": "INSERT_ROWS",
+                "spreadsheetId": "PASTE-YOUR-SPREADSHEET-ID",
+                "sheetId": "Sheet1",
+                "tableFirstRow": "A1:Z1",
+                "values": {
+                  "0": "{{formatDate(1.date; \"YYYY-MM-DD HH:mm\")}}",
+                  "1": "{{1.from.address}}",
+                  "2": "{{2.fileName}}",
+                  "3": "{{5.information.document_type}}",
+                  "4": "{{5.information.number}}",
+                  "5": "{{5.information.issuer}}",
+                  "6": "{{5.information.customer}}",
+                  "7": "{{5.information.date}}",
+                  "8": "{{5.information.due_date}}",
+                  "9": "{{5.information.currency}}",
+                  "10": "{{5.information.net}}",
+                  "11": "{{5.information.tax}}",
+                  "12": "{{5.information.total}}",
+                  "13": "{{if(length(5.information.net) = 0 | length(5.information.tax) = 0 | length(5.information.total) = 0; \"Check by hand: an amount is missing\"; if(abs(round((parseNumber(5.information.net; \".\") + parseNumber(5.information.tax; \".\") - parseNumber(5.information.total; \".\")) * 100)) < 2; \"OK\"; \"Check by hand: net plus tax is not the total\"))}}"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -150,
+                  "name": "Add the row"
+                },
+                "restore": {
+                  "parameters": {},
+                  "expect": {
+                    "mode": {
+                      "label": "Enter manually"
+                    },
+                    "insertUnformatted": {
+                      "mode": "chose"
+                    },
+                    "valueInputOption": {
+                      "mode": "chose",
+                      "label": "User entered"
+                    },
+                    "insertDataOption": {
+                      "mode": "chose",
+                      "label": "Insert rows"
+                    },
+                    "tableFirstRow": {
+                      "nested": [
+                        {
+                          "name": "values",
+                          "label": "Values in columns",
+                          "type": "collection",
+                          "spec": [
+                            {
+                              "name": "0",
+                              "label": "A",
+                              "type": "text"
+                            },
+                            {
+                              "name": "1",
+                              "label": "B",
+                              "type": "text"
+                            },
+                            {
+                              "name": "2",
+                              "label": "C",
+                              "type": "text"
+                            },
+                            {
+                              "name": "3",
+                              "label": "D",
+                              "type": "text"
+                            },
+                            {
+                              "name": "4",
+                              "label": "E",
+                              "type": "text"
+                            },
+                            {
+                              "name": "5",
+                              "label": "F",
+                              "type": "text"
+                            },
+                            {
+                              "name": "6",
+                              "label": "G",
+                              "type": "text"
+                            },
+                            {
+                              "name": "7",
+                              "label": "H",
+                              "type": "text"
+                            },
+                            {
+                              "name": "8",
+                              "label": "I",
+                              "type": "text"
+                            },
+                            {
+                              "name": "9",
+                              "label": "J",
+                              "type": "text"
+                            },
+                            {
+                              "name": "10",
+                              "label": "K",
+                              "type": "text"
+                            },
+                            {
+                              "name": "11",
+                              "label": "L",
+                              "type": "text"
+                            },
+                            {
+                              "name": "12",
+                              "label": "M",
+                              "type": "text"
+                            },
+                            {
+                              "name": "13",
+                              "label": "N",
+                              "type": "text"
+                            },
+                            {
+                              "name": "14",
+                              "label": "O",
+                              "type": "text"
+                            },
+                            {
+                              "name": "15",
+                              "label": "P",
+                              "type": "text"
+                            },
+                            {
+                              "name": "16",
+                              "label": "Q",
+                              "type": "text"
+                            },
+                            {
+                              "name": "17",
+                              "label": "R",
+                              "type": "text"
+                            },
+                            {
+                              "name": "18",
+                              "label": "S",
+                              "type": "text"
+                            },
+                            {
+                              "name": "19",
+                              "label": "T",
+                              "type": "text"
+                            },
+                            {
+                              "name": "20",
+                              "label": "U",
+                              "type": "text"
+                            },
+                            {
+                              "name": "21",
+                              "label": "V",
+                              "type": "text"
+                            },
+                            {
+                              "name": "22",
+                              "label": "W",
+                              "type": "text"
+                            },
+                            {
+                              "name": "23",
+                              "label": "X",
+                              "type": "text"
+                            },
+                            {
+                              "name": "24",
+                              "label": "Y",
+                              "type": "text"
+                            },
+                            {
+                              "name": "25",
+                              "label": "Z",
+                              "type": "text"
+                            }
+                          ]
+                        }
+                      ],
+                      "label": "A-Z"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:google",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "mode",
+                    "type": "select",
+                    "label": "Search Method",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "select",
+                        "fromAll",
+                        "map"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertUnformatted",
+                    "type": "boolean",
+                    "label": "Unformatted",
+                    "required": true
+                  },
+                  {
+                    "name": "valueInputOption",
+                    "type": "select",
+                    "label": "Value input option",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "USER_ENTERED",
+                        "RAW"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertDataOption",
+                    "type": "select",
+                    "label": "Insert data option",
+                    "validate": {
+                      "enum": [
+                        "INSERT_ROWS",
+                        "OVERWRITE"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "spreadsheetId",
+                    "type": "text",
+                    "label": "Spreadsheet ID",
+                    "required": true
+                  },
+                  {
+                    "name": "sheetId",
+                    "type": "text",
+                    "label": "Sheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "tableFirstRow",
+                    "type": "select",
+                    "label": "Column range",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "A1:Z1",
+                        "A1:BZ1",
+                        "A1:CZ1",
+                        "A1:DZ1",
+                        "A1:MZ1",
+                        "A1:ZZ1"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "values",
+                    "type": "collection",
+                    "label": "Values in columns",
+                    "spec": [
+                      {
+                        "name": "0",
+                        "type": "text",
+                        "label": "A"
+                      },
+                      {
+                        "name": "1",
+                        "type": "text",
+                        "label": "B"
+                      },
+                      {
+                        "name": "2",
+                        "type": "text",
+                        "label": "C"
+                      },
+                      {
+                        "name": "3",
+                        "type": "text",
+                        "label": "D"
+                      },
+                      {
+                        "name": "4",
+                        "type": "text",
+                        "label": "E"
+                      },
+                      {
+                        "name": "5",
+                        "type": "text",
+                        "label": "F"
+                      },
+                      {
+                        "name": "6",
+                        "type": "text",
+                        "label": "G"
+                      },
+                      {
+                        "name": "7",
+                        "type": "text",
+                        "label": "H"
+                      },
+                      {
+                        "name": "8",
+                        "type": "text",
+                        "label": "I"
+                      },
+                      {
+                        "name": "9",
+                        "type": "text",
+                        "label": "J"
+                      },
+                      {
+                        "name": "10",
+                        "type": "text",
+                        "label": "K"
+                      },
+                      {
+                        "name": "11",
+                        "type": "text",
+                        "label": "L"
+                      },
+                      {
+                        "name": "12",
+                        "type": "text",
+                        "label": "M"
+                      },
+                      {
+                        "name": "13",
+                        "type": "text",
+                        "label": "N"
+                      },
+                      {
+                        "name": "14",
+                        "type": "text",
+                        "label": "O"
+                      },
+                      {
+                        "name": "15",
+                        "type": "text",
+                        "label": "P"
+                      },
+                      {
+                        "name": "16",
+                        "type": "text",
+                        "label": "Q"
+                      },
+                      {
+                        "name": "17",
+                        "type": "text",
+                        "label": "R"
+                      },
+                      {
+                        "name": "18",
+                        "type": "text",
+                        "label": "S"
+                      },
+                      {
+                        "name": "19",
+                        "type": "text",
+                        "label": "T"
+                      },
+                      {
+                        "name": "20",
+                        "type": "text",
+                        "label": "U"
+                      },
+                      {
+                        "name": "21",
+                        "type": "text",
+                        "label": "V"
+                      },
+                      {
+                        "name": "22",
+                        "type": "text",
+                        "label": "W"
+                      },
+                      {
+                        "name": "23",
+                        "type": "text",
+                        "label": "X"
+                      },
+                      {
+                        "name": "24",
+                        "type": "text",
+                        "label": "Y"
+                      },
+                      {
+                        "name": "25",
+                        "type": "text",
+                        "label": "Z"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {},
+              "filter": {
+                "name": "It could not be read",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.data.text}}",
+                      "o": "notexist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "mode": "map",
+                "insertUnformatted": false,
+                "valueInputOption": "USER_ENTERED",
+                "insertDataOption": "INSERT_ROWS",
+                "spreadsheetId": "PASTE-YOUR-SPREADSHEET-ID",
+                "sheetId": "Sheet1",
+                "tableFirstRow": "A1:Z1",
+                "values": {
+                  "0": "{{formatDate(1.date; \"YYYY-MM-DD HH:mm\")}}",
+                  "1": "{{1.from.address}}",
+                  "2": "{{2.fileName}}",
+                  "13": "Check by hand: {{ifempty(3.data.title; if(3.data.status = \"running\" | 3.data.status = \"queued\"; \"the file is too long to read in one go\"; \"the file has no text\"))}}"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 150,
+                  "name": "Add a row to check"
+                },
+                "restore": {
+                  "parameters": {},
+                  "expect": {
+                    "mode": {
+                      "label": "Enter manually"
+                    },
+                    "insertUnformatted": {
+                      "mode": "chose"
+                    },
+                    "valueInputOption": {
+                      "mode": "chose",
+                      "label": "User entered"
+                    },
+                    "insertDataOption": {
+                      "mode": "chose",
+                      "label": "Insert rows"
+                    },
+                    "tableFirstRow": {
+                      "nested": [
+                        {
+                          "name": "values",
+                          "label": "Values in columns",
+                          "type": "collection",
+                          "spec": [
+                            {
+                              "name": "0",
+                              "label": "A",
+                              "type": "text"
+                            },
+                            {
+                              "name": "1",
+                              "label": "B",
+                              "type": "text"
+                            },
+                            {
+                              "name": "2",
+                              "label": "C",
+                              "type": "text"
+                            },
+                            {
+                              "name": "3",
+                              "label": "D",
+                              "type": "text"
+                            },
+                            {
+                              "name": "4",
+                              "label": "E",
+                              "type": "text"
+                            },
+                            {
+                              "name": "5",
+                              "label": "F",
+                              "type": "text"
+                            },
+                            {
+                              "name": "6",
+                              "label": "G",
+                              "type": "text"
+                            },
+                            {
+                              "name": "7",
+                              "label": "H",
+                              "type": "text"
+                            },
+                            {
+                              "name": "8",
+                              "label": "I",
+                              "type": "text"
+                            },
+                            {
+                              "name": "9",
+                              "label": "J",
+                              "type": "text"
+                            },
+                            {
+                              "name": "10",
+                              "label": "K",
+                              "type": "text"
+                            },
+                            {
+                              "name": "11",
+                              "label": "L",
+                              "type": "text"
+                            },
+                            {
+                              "name": "12",
+                              "label": "M",
+                              "type": "text"
+                            },
+                            {
+                              "name": "13",
+                              "label": "N",
+                              "type": "text"
+                            },
+                            {
+                              "name": "14",
+                              "label": "O",
+                              "type": "text"
+                            },
+                            {
+                              "name": "15",
+                              "label": "P",
+                              "type": "text"
+                            },
+                            {
+                              "name": "16",
+                              "label": "Q",
+                              "type": "text"
+                            },
+                            {
+                              "name": "17",
+                              "label": "R",
+                              "type": "text"
+                            },
+                            {
+                              "name": "18",
+                              "label": "S",
+                              "type": "text"
+                            },
+                            {
+                              "name": "19",
+                              "label": "T",
+                              "type": "text"
+                            },
+                            {
+                              "name": "20",
+                              "label": "U",
+                              "type": "text"
+                            },
+                            {
+                              "name": "21",
+                              "label": "V",
+                              "type": "text"
+                            },
+                            {
+                              "name": "22",
+                              "label": "W",
+                              "type": "text"
+                            },
+                            {
+                              "name": "23",
+                              "label": "X",
+                              "type": "text"
+                            },
+                            {
+                              "name": "24",
+                              "label": "Y",
+                              "type": "text"
+                            },
+                            {
+                              "name": "25",
+                              "label": "Z",
+                              "type": "text"
+                            }
+                          ]
+                        }
+                      ],
+                      "label": "A-Z"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:google",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "mode",
+                    "type": "select",
+                    "label": "Search Method",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "select",
+                        "fromAll",
+                        "map"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertUnformatted",
+                    "type": "boolean",
+                    "label": "Unformatted",
+                    "required": true
+                  },
+                  {
+                    "name": "valueInputOption",
+                    "type": "select",
+                    "label": "Value input option",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "USER_ENTERED",
+                        "RAW"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertDataOption",
+                    "type": "select",
+                    "label": "Insert data option",
+                    "validate": {
+                      "enum": [
+                        "INSERT_ROWS",
+                        "OVERWRITE"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "spreadsheetId",
+                    "type": "text",
+                    "label": "Spreadsheet ID",
+                    "required": true
+                  },
+                  {
+                    "name": "sheetId",
+                    "type": "text",
+                    "label": "Sheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "tableFirstRow",
+                    "type": "select",
+                    "label": "Column range",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "A1:Z1",
+                        "A1:BZ1",
+                        "A1:CZ1",
+                        "A1:DZ1",
+                        "A1:MZ1",
+                        "A1:ZZ1"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "values",
+                    "type": "collection",
+                    "label": "Values in columns",
+                    "spec": [
+                      {
+                        "name": "0",
+                        "type": "text",
+                        "label": "A"
+                      },
+                      {
+                        "name": "1",
+                        "type": "text",
+                        "label": "B"
+                      },
+                      {
+                        "name": "2",
+                        "type": "text",
+                        "label": "C"
+                      },
+                      {
+                        "name": "3",
+                        "type": "text",
+                        "label": "D"
+                      },
+                      {
+                        "name": "4",
+                        "type": "text",
+                        "label": "E"
+                      },
+                      {
+                        "name": "5",
+                        "type": "text",
+                        "label": "F"
+                      },
+                      {
+                        "name": "6",
+                        "type": "text",
+                        "label": "G"
+                      },
+                      {
+                        "name": "7",
+                        "type": "text",
+                        "label": "H"
+                      },
+                      {
+                        "name": "8",
+                        "type": "text",
+                        "label": "I"
+                      },
+                      {
+                        "name": "9",
+                        "type": "text",
+                        "label": "J"
+                      },
+                      {
+                        "name": "10",
+                        "type": "text",
+                        "label": "K"
+                      },
+                      {
+                        "name": "11",
+                        "type": "text",
+                        "label": "L"
+                      },
+                      {
+                        "name": "12",
+                        "type": "text",
+                        "label": "M"
+                      },
+                      {
+                        "name": "13",
+                        "type": "text",
+                        "label": "N"
+                      },
+                      {
+                        "name": "14",
+                        "type": "text",
+                        "label": "O"
+                      },
+                      {
+                        "name": "15",
+                        "type": "text",
+                        "label": "P"
+                      },
+                      {
+                        "name": "16",
+                        "type": "text",
+                        "label": "Q"
+                      },
+                      {
+                        "name": "17",
+                        "type": "text",
+                        "label": "R"
+                      },
+                      {
+                        "name": "18",
+                        "type": "text",
+                        "label": "S"
+                      },
+                      {
+                        "name": "19",
+                        "type": "text",
+                        "label": "T"
+                      },
+                      {
+                        "name": "20",
+                        "type": "text",
+                        "label": "U"
+                      },
+                      {
+                        "name": "21",
+                        "type": "text",
+                        "label": "V"
+                      },
+                      {
+                        "name": "22",
+                        "type": "text",
+                        "label": "W"
+                      },
+                      {
+                        "name": "23",
+                        "type": "text",
+                        "label": "X"
+                      },
+                      {
+                        "name": "24",
+                        "type": "text",
+                        "label": "Y"
+                      },
+                      {
+                        "name": "25",
+                        "type": "text",
+                        "label": "Z"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "notes": []
+  }
+}
