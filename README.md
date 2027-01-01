@@ -43,6 +43,7 @@ Make your AI agent or chatbot **deliver Word (DOCX), PowerPoint (PPTX), Excel (X
 | Next.js | [`typescript/nextjs-chatbot/`](typescript/nextjs-chatbot) | A whole chatbot: creates documents, edits and reads the files the user attaches |
 | Mastra | [`typescript/mastra.ts`](typescript/mastra.ts) | Mastra agent with Doconda's tools |
 | Remote MCP | [`python/openai_remote_mcp.py`](python/openai_remote_mcp.py) | OpenAI Responses API with Doconda's remote MCP server, no SDK |
+| Make | [`make/`](make) | A scenario from rough notes to an editable Word report, to import in Make |
 | n8n | [`n8n/`](n8n) | A workflow from rough notes to an editable Word report, to import in n8n |
 | MCP clients | [`mcp/`](mcp) | Add Doconda as an MCP server to Claude Code, Claude Desktop, Cursor and Codex |
 
