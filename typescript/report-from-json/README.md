@@ -2,7 +2,7 @@
 
 Turns a JSON file of findings into a branded, editable Word report (DOCX) and a PDF with the [Doconda](https://doconda.com) TypeScript SDK.
 The report text is built from the JSON in code, with no LLM call; Doconda only lays it out and applies a plain-language style (cover page, company name, heading colour, footer).
-The script checks the final status and the style diagnostics, prints warnings, and saves both files to `out/`.
+The script checks the final status and the style that was applied, prints warnings, and saves both files to `out/`.
 
 ## Requirements
 
@@ -33,26 +33,20 @@ The script checks the final status and the style diagnostics, prints warnings, a
 
 ## Expected output
 
-Real output from a run on 10 October 2026 with `@doconda/sdk` 0.4.0. The files it produced are in [`examples/`](examples): [`report.docx`](examples/report.docx) and [`report.pdf`](examples/report.pdf).
+Real output from a run on 1 January 2027 with `@doconda/sdk` 0.13.0. The files it produced are in [`examples/`](examples): [`report.docx`](examples/report.docx) and [`report.pdf`](examples/report.pdf).
 
 ```text
 Read 6 findings from sample.json. Markdown saved to out/report.md
 Style: Inter 11 pt font, title and headings in #1F4E79, accent #1F4E79, with a cover page and page numbers, in the header: Harbor & Pine Advisory, in the footer: Confidential · Prepared for Example Logistics Ltd.
 Creating the document (create waits until it is finished)…
-Document doc_01M4KFCBEKY4CYHH4ERD30MSDC: status ready, type report, 3 pages
+Document doc_01MB8J41XSKZ02F8NWKN3TMNNQ: status ready, type report, 3 pages
 Style applied: Inter 11 pt, headings #1F4E79, accent #1F4E79, cover page yes, page numbers yes
   header: Harbor & Pine Advisory
-  footer: Confidential · Prepared for Example Logistics Ltd.
-
-1 warning(s):
-  ! Style not applied: Inter must be installed on the machine that opens the file; otherwise Word substitutes another font and the pagination can shift. The font was available here, so the rendered pages match.
-
-Saved out/report.docx (13.2 KB)
-Saved out/report.pdf (92.7 KB)
+  footer: Confidential · Prepared for Example Logistics Ltd. Page
+Saved out/report.docx (14.6 KB)
+Saved out/report.pdf (56.1 KB)
 ```
 
-What the warning means: the PDF embeds Inter, but a Word file only names its fonts, so Word substitutes another font
-where Inter isn't installed. Doconda says so in `style_unsupported`, which the script prints as `! Style not applied: …`.
 Messages are in English by default; `new Doconda({ language: "es" })` returns them in Spanish.
 
 <p>
@@ -60,15 +54,13 @@ Messages are in English by default; `new Doconda({ language: "es" })` returns th
   <img src="examples/report-page-2.png" alt="Page 2 of report.pdf: header with the company name, executive summary, severity table, scope, findings overview table with a dark blue header row, the first detailed finding, footer and page number" width="45%">
 </p>
 
-Anything you ask for that is not applied is printed as a warning before the files are saved: `! Style not applied: …` (from `style_unsupported`), or a mismatch such as `! Headings colour is …, asked for #1F4E79.` (from comparing `style_applied` with the request).
+If something in the style you asked for was not applied, the script prints a warning before it saves the files, such as `! Headings colour is …, asked for #1F4E79.` It compares `style_applied` with the request.
 
 `out/` then contains `report.docx`, `report.pdf` and `report.md` (the exact Markdown that was sent).
 
 | Final status | What the script does | Exit code |
 | - | - | - |
 | `ready` | Saves both files | 0 |
-| `ready_with_warnings` | Prints the report's issues, saves both files | 0 |
-| `needs_review` | Prints the report's issues, saves both files, asks you to check them | 0 |
 | `failed` | Prints `doc.error` (failed documents are not charged) | 1 |
 | `canceled` or anything else | Prints the status | 1 |
 | Invalid JSON, missing key, API error (`DocondaError`) | Prints what is wrong (and the request id for API errors) | 1 |
@@ -81,7 +73,7 @@ Anything you ask for that is not applied is printed as a warning before the file
 ## Known limits
 
 - Branding is a **style description** in plain language, applied to the Word styles (font, colours, cover page, header, footer, page numbers). It is not an exact replica of your own Word template, and this example does not add a logo.
-- Anything Doconda cannot apply comes back in `style_unsupported` and is printed as a warning; the rest is still applied.
+- `style_applied` says how Doconda understood the description. The script checks the headings colour, cover page, page numbers, header and footer.
 - Fonts: the PDF embeds the font you ask for (any Google Fonts family). The DOCX refers to it by name, so if the reader does not have Inter installed, Word substitutes a similar one.
 - Doconda decides the layout from the Markdown (cover page, page breaks). The text is exactly what `example.ts` builds from your JSON.
 

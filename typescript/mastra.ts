@@ -22,7 +22,7 @@ const tools = Object.fromEntries(
 const agent = new Agent({
   id: "documents",
   name: "Documents",
-  instructions: "You create, review and edit documents with Doconda.",
+  instructions: "You convert, create and edit documents with Doconda.",
   model: "anthropic/claude-sonnet-5-5", // or any other provider
   tools,
 })

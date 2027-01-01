@@ -2,7 +2,7 @@
   "name": "doconda-typescript-agent-examples",
   "version": "1.0.0",
   "private": true,
-  "description": "TypeScript agents that create, review and edit documents with Doconda's tools.",
+  "description": "TypeScript agents that convert, create and edit documents with Doconda's tools.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -14,10 +14,11 @@
     "mastra": "tsx mastra.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.78",
-    "@doconda/sdk": "^0.4.0",
-    "@mastra/core": "^1.75.0",
-    "ai": "^7.0.137"
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@doconda/ai-sdk": "^0.2.1",
+    "@doconda/sdk": "^0.13.0",
+    "@mastra/core": "^1.91.0",
+    "ai": "^7.1.23"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

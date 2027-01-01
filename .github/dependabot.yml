@@ -1,11 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: ["/typescript", "/typescript/report-from-json"]
+    directories: ["/typescript", "/typescript/report-from-json", "/typescript/nextjs-chatbot"]
     schedule:
       interval: monthly
     ignore:
-      # @types/node follows the oldest Node each project supports (20 and 22), not the latest
+      # @types/node follows the oldest Node each project supports (20, 22 and 24), not the latest
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     groups:

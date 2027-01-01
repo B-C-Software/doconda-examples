@@ -158,9 +158,9 @@ function styleFor({ company, report }: FindingsReport): string {
 
 // 4. style_applied shows how the description was understood; compare it with what we asked for.
 function styleWarnings(doc: Document, { company }: FindingsReport): string[] {
-  const warnings = doc.style_unsupported.map((item) => `Style not applied: ${item}`)
+  const warnings: string[] = []
   const applied = doc.style_applied
-  if (!applied) return [...warnings, "The response has no style_applied, so the style could not be checked."]
+  if (!applied) return ["The response has no style_applied, so the style could not be checked."]
 
   const hex = (color: string) => color.replace(/^#/, "").toUpperCase()
   if (hex(applied.colors.headings) !== hex(company.brandColor)) {
@@ -226,8 +226,6 @@ async function main(): Promise<number> {
 
     switch (doc.status) {
       case "ready":
-      case "ready_with_warnings":
-      case "needs_review":
         break
       case "failed":
         console.error(`Document failed (not charged): ${doc.error?.code ?? "unknown"}: ${doc.error?.message ?? ""}`)
@@ -241,14 +239,6 @@ async function main(): Promise<number> {
     }
 
     const warnings = styleWarnings(doc, data)
-    if (doc.status !== "ready") {
-      const report = await doconda.documents.report(doc.id)
-      for (const issue of report.issues) {
-        const pages = issue.location.pages ?? []
-        const where = pages.length > 0 ? ` (page${pages.length > 1 ? "s" : ""} ${pages.join(", ")})` : ""
-        warnings.push(`[${issue.severity}] ${issue.message}${where}`)
-      }
-    }
     if (warnings.length > 0) {
       console.warn(`\n${warnings.length} warning(s):`)
       for (const w of warnings) console.warn(`  ! ${w}`)
@@ -266,8 +256,6 @@ async function main(): Promise<number> {
       console.log(`Saved ${path} (${(bytes.byteLength / 1024).toFixed(1)} KB)`)
     }
 
-    if (doc.status === "needs_review")
-      console.warn("Status is needs_review: check the warnings above before sending it.")
     return 0
   } catch (e) {
     if (!(e instanceof DocondaError)) throw e
