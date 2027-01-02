@@ -15,7 +15,7 @@ from doconda import Doconda
 HERE = Path(__file__).parent
 PROMPT = (
     "Update this review to May 2026. May sales: North 16,900, South 20,100, Centre 14,300, East 18,700, West 11,200. "
-    "Add May to the chart, and update the title, the key figures, the table (April against May) and the notes that "
+    "Add May to the chart, and update the titles of the slides, the key figures, the table (April against May) and the notes that "
     'depend on them. After the table, add a slide called "Stores to watch" with three points: North and East sold less '
     "than in April, West had its best month, and South still sells the most. Leave the other slides as they are."
 )
