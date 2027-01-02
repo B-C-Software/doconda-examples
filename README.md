@@ -38,6 +38,8 @@ Let your AI agent or chatbot **read any file your users upload**, and **deliver 
 | - | - | - |
 | No agent | [`python/direct_create.py`](python/direct_create.py) | Word from a prompt, Word from Markdown, an Excel budget, edit an existing file, read a file as text |
 | No agent | [`python/edit_excel/`](python/edit_excel) | Add a month to a workbook and keep its formulas, charts and sparklines, with both files and a comparison with openpyxl |
+| No agent | [`python/word_tracked_changes/`](python/word_tracked_changes) | Edit a contract with tracked changes and renumbered references, with both files and a check that rejecting them gives the original |
+| No agent | [`python/update_powerpoint/`](python/update_powerpoint) | Update a monthly deck (chart, table, key figures, notes) and add a slide, with both files and a list of what changed inside |
 | No agent | [`typescript/report-from-json/`](typescript/report-from-json) | JSON findings to a branded, editable Word report and PDF, with status and style checks |
 | Amazon Bedrock | [`python/bedrock_excel_budget.py`](python/bedrock_excel_budget.py) | Converse API agent that delivers an Excel budget |
 | AWS Strands | [`python/strands_bedrock.py`](python/strands_bedrock.py) | Strands agent on Bedrock that delivers a PowerPoint |
